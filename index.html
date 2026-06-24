@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vehicle Registration Lookup</title>
+
+```
+<style>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    body {
+        font-family: Arial, sans-serif;
+        background: linear-gradient(135deg, #2563eb, #1e40af);
+        min-height: 100vh;
+        padding: 20px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+
+    .container {
+        width: 100%;
+        max-width: 800px;
+    }
+
+    .card {
+        background: #fff;
+        border-radius: 20px;
+        padding: 30px;
+        box-shadow: 0 15px 40px rgba(0,0,0,0.15);
+    }
+
+    .header {
+        text-align: center;
+        margin-bottom: 25px;
+    }
+
+    .header h1 {
+        color: #1f2937;
+        margin-bottom: 10px;
+    }
+
+    .header p {
+        color: #6b7280;
+    }
+
+    .search-box {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 20px;
+    }
+
+    input {
+        flex: 1;
+        padding: 16px;
+        border: 2px solid #d1d5db;
+        border-radius: 10px;
+        font-size: 16px;
+        text-transform: uppercase;
+    }
+
+    input:focus {
+        outline: none;
+        border-color: #2563eb;
+    }
+
+    button {
+        background: #2563eb;
+        color: #fff;
+        border: none;
+        padding: 16px 25px;
+        border-radius: 10px;
+        cursor: pointer;
+        font-size: 15px;
+    }
+
+    button:hover {
+        background: #1d4ed8;
+    }
+
+    button:disabled {
+        background: #94a3b8;
+        cursor: not-allowed;
+    }
+
+    .loader {
+        display: none;
+        text-align: center;
+        margin: 20px 0;
+        color: #2563eb;
+    }
+
+    .error {
+        display: none;
+        color: #dc2626;
+        text-align: center;
+        margin-top: 15px;
+        padding: 10px;
+        background: #fee2e2;
+        border-radius: 8px;
+    }
+
+    .success {
+        display: none;
+        color: #065f46;
+        text-align: center;
+        margin-top: 15px;
+        padding: 10px;
+        background: #d1fae5;
+        border-radius: 8px;
+    }
+
+    .result {
+        display: none;
+        margin-top: 25px;
+    }
+
+    .result-title {
+        margin-bottom: 20px;
+        color: #1f2937;
+    }
+
+    .grid {
+        display: block;
+    }
+
+    .item {
+        background: #f9fafb;
+        border: 1px solid #e5e7eb;
+        border-radius: 10px;
+        padding: 15px;
+    }
+
+    .label {
+        font-size: 13px;
+        color: #6b7280;
+        margin-bottom: 5px;
+        text-transform: uppercase;
+    }
+
+    .value {
+        font-size: 15px;
+        color: #111827;
+        font-weight: bold;
+        word-break: break-word;
+    }
+
+    .vehicle-card{
+        display:flex;
+        gap:30px;
+        align-items:flex-start;
+    }
+
+    .vehicle-image{
+        width:280px;
+        flex-shrink:0;
+    }
+
+    .vehicle-image img{
+        width:100%;
+        border-radius:15px;
+        border:1px solid #e5e7eb;
+        box-shadow:0 5px 15px rgba(0,0,0,.1);
+    }
+
+    .vehicle-info{
+        flex:1;
+    }
+
+    .info-row{
+        display:flex;
+        justify-content:space-between;
+        gap:20px;
+        padding:14px 0;
+        border-bottom:1px solid #e5e7eb;
+    }
+
+    .info-row span{
+        color:#6b7280;
+        font-weight:600;
+    }
+
+    .info-row strong{
+        color:#111827;
+        text-align:right;
+        max-width:60%;
+        word-break:break-word;
+    }
+
+    .no-image{
+        padding:80px 20px;
+        text-align:center;
+        border:2px dashed #d1d5db;
+        border-radius:15px;
+    }
+
+    @media(max-width:768px){
+
+        .vehicle-card{
+            flex-direction:column;
+        }
+
+        .vehicle-image{
+            width:100%;
+        }
+
+        .info-row{
+            flex-direction:column;
+            gap:5px;
+        }
+
+        .info-row strong{
+            max-width:100%;
+            text-align:left;
+        }
+    }
+
+    @media(max-width: 600px) {
+        .search-box {
+            flex-direction: column;
+        }
+
+        button {
+            width: 100%;
+        }
+    }
+</style>
+```
+
+</head>
+<body>
+
+<div class="container">
+
+```
+<div class="card">
+
+    <div class="header">
+        <h1>🚗 Vehicle Registration Lookup</h1>
+        <p>Enter vehicle registration number to fetch details</p>
+    </div>
+
+    <div class="search-box">
+        <input
+            type="text"
+            id="vrm"
+            placeholder="Example: UP32NP2608"
+            maxlength="20"
+        >
+
+        <button id="searchBtn">
+            Search Vehicle
+        </button>
+    </div>
+
+    <div class="loader" id="loader">
+        Fetching vehicle details...
+    </div>
+
+    <div class="error" id="error"></div>
+
+    <div class="success" id="success"></div>
+
+    <div class="result" id="result">
+
+        <h2 class="result-title">
+            Vehicle Information
+        </h2>
+
+        <div class="grid" id="vehicleData"></div>
+
+    </div>
+
+</div>
+```
+
+</div>
+
+<script>
+
+const API_URL = 'https://flippic.in/api.php';
+
+/*
+ * Must match backend secret
+ */
+const SECRET_KEY = 'MySuperSecretKey@2026';
+
+document
+    .getElementById('searchBtn')
+    .addEventListener('click', fetchVehicle);
+
+document
+    .getElementById('vrm')
+    .addEventListener('keypress', function(event) {
+        if (event.key === 'Enter') {
+            fetchVehicle();
+        }
+    });
+
+function generateNonce()
+{
+    return crypto.randomUUID();
+}
+
+async function generateToken(vrm, timestamp, nonce)
+{
+    const payload =
+        `${vrm}|${timestamp}|${nonce}`;
+
+    const encoder = new TextEncoder();
+
+    const key = await crypto.subtle.importKey(
+        'raw',
+        encoder.encode(SECRET_KEY),
+        {
+            name: 'HMAC',
+            hash: 'SHA-256'
+        },
+        false,
+        ['sign']
+    );
+
+    const signature =
+        await crypto.subtle.sign(
+            'HMAC',
+            key,
+            encoder.encode(payload)
+        );
+
+    return Array
+        .from(new Uint8Array(signature))
+        .map(byte =>
+            byte.toString(16).padStart(2, '0')
+        )
+        .join('');
+}
+
+async function fetchVehicle()
+{
+    const vrm =
+        document
+            .getElementById('vrm')
+            .value
+            .trim()
+            .toUpperCase();
+
+    if (!vrm) {
+        showError('Please enter vehicle number');
+        return;
+    }
+
+    hideMessages();
+
+    const button =
+        document.getElementById('searchBtn');
+
+    const loader =
+        document.getElementById('loader');
+
+    loader.style.display = 'block';
+    button.disabled = true;
+
+    try {
+
+        const timestamp =
+            Math.floor(Date.now() / 1000);
+
+        const nonce =
+            generateNonce();
+
+        const token =
+            await generateToken(
+                vrm,
+                timestamp,
+                nonce
+            );
+
+        const payload = {
+            vrm: vrm,
+            timestamp: timestamp,
+            nonce: nonce,
+            token: token
+        };
+
+
+        const response =
+            await fetch(API_URL, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(payload)
+            });
+
+        const data =
+            await response.json();
+
+        loader.style.display = 'none';
+        button.disabled = false;
+
+        console.log(data);
+
+        if (!response.ok) {
+            showError(
+                data.message ||
+                'API Error'
+            );
+            return;
+        }
+
+        renderResponse(data);
+
+    }
+    catch (error) {
+
+        loader.style.display = 'none';
+        button.disabled = false;
+
+        console.error(error);
+
+        showError(
+            'Unable to connect to API. Check CORS settings.'
+        );
+    }
+}
+
+function renderResponse(response)
+{
+    const container =
+        document.getElementById('vehicleData');
+
+    const vehicle =
+        response.query || {};
+
+    const filter =
+        response.result?.filters?.[0] || {};
+
+    const imageUrl =
+        filter.image
+            ? 'https://boodmo.com' + filter.image
+            : '';
+
+    container.innerHTML = `
+        <div class="vehicle-card">
+
+            <div class="vehicle-image">
+
+                ${
+                    imageUrl
+                        ? `<img
+                                src="${imageUrl}"
+                                alt="Vehicle"
+                           >`
+                        : `<div class="no-image">
+                                No Image Available
+                           </div>`
+                }
+
+            </div>
+
+            <div class="vehicle-info">
+
+                <div class="info-row">
+                    <span>Vehicle Name</span>
+                    <strong>
+                        ${filter.name || '-'}
+                    </strong>
+                </div>
+
+                <div class="info-row">
+                    <span>Variant</span>
+                    <strong>
+                        ${vehicle.modTerm || '-'}
+                    </strong>
+                </div>
+
+                <div class="info-row">
+                    <span>Fuel Type</span>
+                    <strong>
+                        ${vehicle.engineFuel || '-'}
+                    </strong>
+                </div>
+
+                <div class="info-row">
+                    <span>Year</span>
+                    <strong>
+                        ${vehicle.year || '-'}
+                    </strong>
+                </div>
+
+                <div class="info-row">
+                    <span>Vehicle ID</span>
+                    <strong>
+                        ${vehicle.vehicle || '-'}
+                    </strong>
+                </div>
+
+                <div class="info-row">
+                    <span>Brand ID</span>
+                    <strong>
+                        ${vehicle.brand || '-'}
+                    </strong>
+                </div>
+
+                <div class="info-row">
+                    <span>Chassis Number</span>
+                    <strong>
+                        ${vehicle.chasiNo || '-'}
+                    </strong>
+                </div>
+
+            </div>
+
+        </div>
+    `;
+
+    document
+        .getElementById('result')
+        .style.display = 'block';
+
+    showSuccess(
+        'Vehicle details loaded successfully'
+    );
+}
+
+{
+    const container =
+        document.getElementById('vehicleData');
+
+    container.innerHTML = '';
+
+    const data =
+        response.data || response;
+
+    Object.entries(data).forEach(
+        ([key, value]) => {
+
+            const item =
+                document.createElement('div');
+
+            item.className = 'item';
+
+            item.innerHTML = `
+                <div class="label">
+                    ${formatLabel(key)}
+                </div>
+
+                <div class="value">
+                    ${value ?? '-'}
+                </div>
+            `;
+
+            container.appendChild(item);
+        }
+    );
+
+    document
+        .getElementById('result')
+        .style.display = 'block';
+
+    showSuccess(
+        'Vehicle data fetched successfully'
+    );
+}
+
+function formatLabel(text)
+{
+    return text
+        .replace(/_/g, ' ')
+        .replace(/\b\w/g,
+            char => char.toUpperCase()
+        );
+}
+
+function showError(message)
+{
+    const el =
+        document.getElementById('error');
+
+    el.innerText = message;
+    el.style.display = 'block';
+}
+
+function showSuccess(message)
+{
+    const el =
+        document.getElementById('success');
+
+    el.innerText = message;
+    el.style.display = 'block';
+}
+
+function hideMessages()
+{
+    document.getElementById('error').style.display = 'none';
+    document.getElementById('success').style.display = 'none';
+}
+
+</script>
+
+</body>
+</html>
